@@ -1,0 +1,102 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+class Usuario {
+    - id: int
+    - nombre: String
+    - email: String
+    - password: String
+    + login()
+    + logout()
+}
+
+class Cliente {
+    - carrito: Carrito
+    + realizarCompra()
+}
+
+class Administrador {
+    + registrarPrenda()
+    + editarPrenda()
+    + eliminarPrenda()
+    + registrarEntradaStock()
+    + verReportes()
+}
+
+class Carrito {
+    - id: int
+    - items: List<ItemCarrito>
+    + agregarProducto(p: Producto, cant: int)
+    + eliminarProducto(id: int)
+    + actualizarCantidad(id: int, cant: int)
+    + calcularTotal(): double
+    + vaciar()
+}
+
+class ItemCarrito {
+    - cantidad: int
+    - subtotal: double
+    + actualizarSubtotal()
+}
+
+class Compra {
+    - id: int
+    - fecha: Date
+    - total: double
+    - estado: String
+    + confirmarCompra()
+    + cancelarCompra()
+    + generarComprobante()
+}
+
+class DetalleCompra {
+    - cantidad: int
+    - precioHistorico: double
+    - subtotal: double
+}
+
+class Producto {
+    - id: int
+    - nombre: String
+    - categoria: String
+    - talla: String
+    - color: String
+    - precioActual: double
+    - stock: int
+    + actualizarStock(cant: int)
+}
+
+class MovimientoStock {
+    - id: int
+    - tipo: String
+    - cantidad: int
+    - fecha: Date
+    - motivo: String
+}
+
+class Rol {
+    - id: int
+    - nombre: String
+}
+
+' Herencia
+Usuario <|-- Cliente
+Usuario <|-- Administrador
+
+' Relaciones de Carrito
+Cliente "1" o-- "1" Carrito : posee
+Carrito "1" *-- "*" ItemCarrito : contiene
+ItemCarrito "*" -- "1" Producto : referencia
+
+' Relaciones de Venta
+Cliente "1" -- "*" Compra : realiza
+Compra "1" *-- "*" DetalleCompra : desglosa
+DetalleCompra "*" -- "1" Producto : registra
+
+' Relaciones de Inventario
+Producto "1" -- "*" MovimientoStock : tiene
+Administrador "1" -- "*" MovimientoStock : gestiona
+Compra ..> MovimientoStock : <<dispara>>
+Usuario "1" -- "1" Rol : asignado
+
+@enduml
